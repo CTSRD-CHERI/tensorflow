@@ -25,6 +25,14 @@ limitations under the License.
 namespace tflite {
 namespace optimized_4bit {
 
+#if defined(__CHERI_PURE_CAPABILITY__)
+#define CAP(n) "c" #n
+#define PTR(n) CAP(n)
+#else   // !__CHERI_PURE_CAPABILITY__
+#define INT(n) "x" #n
+#define PTR(n) INT(n)
+#endif  // !__CHERI_PURE_CAPABILITY__
+
 #define SDOT_16_12_0 ".word 0x4e809590\n"
 #define SDOT_16_8_1 ".word 0x4e819510\n"
 #define SDOT_17_13_0 ".word 0x4e8095b1\n"
@@ -73,25 +81,25 @@ namespace optimized_4bit {
 
 #define KERNEL_4x1                                                   \
   "dup v24.16b, %w[bit_shift]\n"                                     \
-  "mov x0, %[element_ptr]\n"                                         \
-  "mov x6, %[lhs_val]\n"                                             \
-  "mov x1, %[rhs_val]\n"                                             \
+  "mov " PTR(0) ", %[element_ptr]\n"                                 \
+  "mov " PTR(6) ", %[lhs_val]\n"                                     \
+  "mov " PTR(1) ", %[rhs_val]\n"                                     \
                                                                      \
       INNER_LOOP_BEGIN                                               \
   ":\n"                                                              \
-  "mov x4, x6\n"                                                     \
-  "ld1 {v4.16b}, [x4], #16\n"                                        \
+  "mov " PTR(4) ", " PTR(6) "\n"                                     \
+  "ld1 {v4.16b}, [" PTR(4) "], #16\n"                                \
   "dup v16.4s, wzr\n"                                                \
   "dup v17.4s, wzr\n"                                                \
-  "ld1 {v5.16b}, [x4], #16\n"                                        \
+  "ld1 {v5.16b}, [" PTR(4) "], #16\n"                                \
   "dup v18.4s, wzr\n"                                                \
   "dup v19.4s, wzr\n"                                                \
-  "ld1 {v6.16b, v7.16b}, [x4], #32\n"                                \
+  "ld1 {v6.16b, v7.16b}, [" PTR(4) "], #32\n"                        \
   "and v8.16b, v4.16b, v24.16b\n"                                    \
   "and v9.16b, v5.16b, v24.16b\n"                                    \
   "ushr v12.16b, v4.16b, #4\n"                                       \
   "ushr v13.16b, v5.16b, #4\n"                                       \
-  "ld1 {v0.16b, v1.16b}, [x1], #32\n"                                \
+  "ld1 {v0.16b, v1.16b}, [ " PTR(1) "], #32\n"                       \
   "and v10.16b, v6.16b, v24.16b\n"                                   \
   "and v11.16b, v7.16b, v24.16b\n"                                   \
   "ushr v14.16b, v6.16b, #4\n"                                       \
@@ -102,7 +110,7 @@ namespace optimized_4bit {
                                                                      \
       INNER_LOOP                                                     \
   ":\n"                                                              \
-  "ld1 {v4.16b, v5.16b, v6.16b, v7.16b}, [x4], #64\n"                \
+  "ld1 {v4.16b, v5.16b, v6.16b, v7.16b}, [" PTR(4) "], #64\n"        \
                                                                      \
       SDOT_16_8_1 SDOT_17_9_1 SDOT_18_10_1 SDOT_19_11_1 SDOT_16_12_0 \
           SDOT_17_13_0 SDOT_18_14_0 SDOT_19_15_0                     \
@@ -111,7 +119,7 @@ namespace optimized_4bit {
   "and v9.16b, v5.16b, v24.16b\n"                                    \
   "ushr v12.16b, v4.16b, #4\n"                                       \
   "ushr v13.16b, v5.16b, #4\n"                                       \
-  "ld1 {v0.16b, v1.16b}, [x1], #32\n"                                \
+  "ld1 {v0.16b, v1.16b}, [" PTR(1) "], #32\n"                        \
   "and v10.16b, v6.16b, v24.16b\n"                                   \
   "and v11.16b, v7.16b, v24.16b\n"                                   \
   "ushr v14.16b, v6.16b, #4\n"                                       \
@@ -127,24 +135,24 @@ namespace optimized_4bit {
   "addp v4.4s, v16.4s, v17.4s\n"                                     \
   "addp v5.4s, v18.4s, v19.4s\n"                                     \
   "addp v6.4s, v4.4s, v5.4s\n"                                       \
-  "st1 {v6.4s}, [x0], #16\n"
+  "st1 {v6.4s}, [" PTR(0) "], #16\n"
 
 #define KERNEL_4x2                                                           \
   "dup v24.16b, %w[bit_shift]\n"                                             \
-  "mov x0, %[element_ptr]\n"                                                 \
-  "mov x6, %[lhs_val]\n"                                                     \
-  "mov x1, %[rhs_val]\n"                                                     \
+  "mov " PTR(0) ", %[element_ptr]\n"                                         \
+  "mov " PTR(6) ", %[lhs_val]\n"                                             \
+  "mov " PTR(1) ", %[rhs_val]\n"                                             \
                                                                              \
       INNER_LOOP_BEGIN                                                       \
   ":\n"                                                                      \
-  "mov x4, x6\n"                                                             \
-  "ld1 {v4.16b}, [x4], #16\n"                                                \
+  "mov " PTR(4) ", " PTR(6) "\n"                                             \
+  "ld1 {v4.16b}, [" PTR(4) "], #16\n"                                        \
   "dup v16.4s, wzr\n"                                                        \
   "dup v17.4s, wzr\n"                                                        \
-  "ld1 {v5.16b}, [x4], #16\n"                                                \
+  "ld1 {v5.16b}, [" PTR(4) "], #16\n"                                        \
   "dup v18.4s, wzr\n"                                                        \
   "dup v19.4s, wzr\n"                                                        \
-  "ld1 {v6.16b, v7.16b}, [x4], #32\n"                                        \
+  "ld1 {v6.16b, v7.16b}, [" PTR(4) "], #32\n"                                \
   "dup v20.4s, wzr\n"                                                        \
   "dup v21.4s, wzr\n"                                                        \
   "and v8.16b, v4.16b, v24.16b\n"                                            \
@@ -153,7 +161,7 @@ namespace optimized_4bit {
   "dup v23.4s, wzr\n"                                                        \
   "ushr v12.16b, v4.16b, #4\n"                                               \
   "ushr v13.16b, v5.16b, #4\n"                                               \
-  "ld1 {v0.16b, v1.16b, v2.16b, v3.16b}, [x1], #64\n"                        \
+  "ld1 {v0.16b, v1.16b, v2.16b, v3.16b}, [" PTR(1) "], #64\n"                \
   "and v10.16b, v6.16b, v24.16b\n"                                           \
   "and v11.16b, v7.16b, v24.16b\n"                                           \
   "ushr v14.16b, v6.16b, #4\n"                                               \
@@ -164,7 +172,7 @@ namespace optimized_4bit {
                                                                              \
       INNER_LOOP                                                             \
   ":\n"                                                                      \
-  "ld1 {v4.16b, v5.16b, v6.16b, v7.16b}, [x4], #64\n"                        \
+  "ld1 {v4.16b, v5.16b, v6.16b, v7.16b}, [" PTR(4) "], #64\n"                \
                                                                              \
       SDOT_16_12_0 SDOT_17_13_0 SDOT_18_14_0 SDOT_19_15_0 SDOT_16_8_1        \
           SDOT_17_9_1 SDOT_18_10_1 SDOT_19_11_1 SDOT_20_12_2 SDOT_21_13_2    \
@@ -174,7 +182,7 @@ namespace optimized_4bit {
   "and v8.16b, v4.16b, v24.16b\n"                                            \
   "and v9.16b, v5.16b, v24.16b\n"                                            \
   "ushr v12.16b, v4.16b, #4\n"                                               \
-  "ld1 {v0.16b, v1.16b, v2.16b, v3.16b}, [x1], #64\n"                        \
+  "ld1 {v0.16b, v1.16b, v2.16b, v3.16b}, [" PTR(1) "], #64\n"                \
   "ushr v13.16b, v5.16b, #4\n"                                               \
   "and v10.16b, v6.16b, v24.16b\n"                                           \
   "and v11.16b, v7.16b, v24.16b\n"                                           \
@@ -196,24 +204,24 @@ namespace optimized_4bit {
   "addp v9.4s, v22.4s, v23.4s\n"                                             \
   "addp v6.4s, v4.4s, v5.4s\n"                                               \
   "addp v7.4s, v8.4s, v9.4s\n"                                               \
-  "st1 {v6.4s, v7.4s}, [x0], #32\n"
+  "st1 {v6.4s, v7.4s}, [" PTR(0) "], #32\n"
 
 #define KERNEL_4x4                                                    \
   "dup v3.16b, %w[bit_shift]\n"                                       \
-  "mov x0, %[element_ptr]\n"                                          \
-  "mov x6, %[lhs_val]\n"                                              \
-  "mov x1, %[rhs_val]\n"                                              \
+  "mov " PTR(0) ", %[element_ptr]\n"                                  \
+  "mov " PTR(6) ", %[lhs_val]\n"                                      \
+  "mov " PTR(1) ", %[rhs_val]\n"                                      \
                                                                       \
       INNER_LOOP_BEGIN                                                \
   ":\n"                                                               \
-  "mov x4, x6\n"                                                      \
-  "ld1 {v4.16b}, [x4], #16\n"                                         \
+  "mov " PTR(4) ", " PTR(6) "\n"                                      \
+  "ld1 {v4.16b}, [" PTR(4) "], #16\n"                                 \
   "dup v16.4s, wzr\n"                                                 \
   "dup v17.4s, wzr\n"                                                 \
-  "ld1 {v5.16b}, [x4], #16\n"                                         \
+  "ld1 {v5.16b}, [" PTR(4) "], #16\n"                                 \
   "dup v18.4s, wzr\n"                                                 \
   "dup v19.4s, wzr\n"                                                 \
-  "ld1 {v6.16b, v7.16b}, [x4], #32\n"                                 \
+  "ld1 {v6.16b, v7.16b}, [" PTR(4) "], #32\n"                         \
   "and v8.16b, v4.16b, v3.16b\n"                                      \
   "and v9.16b, v5.16b, v3.16b\n"                                      \
   "dup v20.4s, wzr\n"                                                 \
@@ -230,7 +238,7 @@ namespace optimized_4bit {
   "dup v31.4s, wzr\n"                                                 \
   "ushr v12.16b, v4.16b, #4\n"                                        \
   "ushr v13.16b, v5.16b, #4\n"                                        \
-  "ld1 {v0.16b, v1.16b}, [x1], #32\n"                                 \
+  "ld1 {v0.16b, v1.16b}, [" PTR(1) "], #32\n"                         \
   "and v10.16b, v6.16b, v3.16b\n"                                     \
   "and v11.16b, v7.16b, v3.16b\n"                                     \
   "ushr v14.16b, v6.16b, #4\n"                                        \
@@ -241,41 +249,41 @@ namespace optimized_4bit {
                                                                       \
       INNER_LOOP                                                      \
   ":\n"                                                               \
-  "ld1 {v4.16b, v5.16b, v6.16b, v7.16b}, [x4], #64\n"                 \
+  "ld1 {v4.16b, v5.16b, v6.16b, v7.16b}, [" PTR(4) "], #64\n"         \
                                                                       \
       SDOT_16_12_0 SDOT_17_13_0 SDOT_18_14_0 SDOT_19_15_0             \
                                                                       \
-  "ld1 {v2.16b}, [x1], #16\n"                                         \
+  "ld1 {v2.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_16_8_1 SDOT_17_9_1 SDOT_18_10_1 SDOT_19_11_1               \
                                                                       \
-  "ld1 {v0.16b}, [x1], #16\n"                                         \
+  "ld1 {v0.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_20_12_2 SDOT_21_13_2 SDOT_22_14_2 SDOT_23_15_2             \
                                                                       \
-  "ld1 {v1.16b}, [x1], #16\n"                                         \
+  "ld1 {v1.16b}, [" PTR(1)], #16\n"                                   \
                                                                       \
       SDOT_20_8_0 SDOT_21_9_0 SDOT_22_10_0 SDOT_23_11_0               \
                                                                       \
-  "ld1 {v2.16b}, [x1], #16\n"                                         \
+  "ld1 {v2.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_24_12_1 SDOT_25_13_1 SDOT_26_14_1 SDOT_27_15_1             \
                                                                       \
-  "ld1 {v0.16b}, [x1], #16\n"                                         \
+  "ld1 {v0.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_24_8_2 SDOT_25_9_2 SDOT_26_10_2 SDOT_27_11_2               \
                                                                       \
-  "ld1 {v1.16b}, [x1], #16\n"                                         \
+  "ld1 {v1.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_28_12_0 SDOT_29_13_0 SDOT_30_14_0 SDOT_31_15_0 SDOT_28_8_1 \
           SDOT_29_9_1 SDOT_30_10_1 SDOT_31_11_1                       \
                                                                       \
-  "ld1 {v0.16b}, [x1], #16\n"                                         \
+  "ld1 {v0.16b}, [" PTR(1) "], #16\n"                                 \
   "and v8.16b, v4.16b, v3.16b\n"                                      \
   "and v9.16b, v5.16b, v3.16b\n"                                      \
   "ushr v12.16b, v4.16b, #4\n"                                        \
   "ushr v13.16b, v5.16b, #4\n"                                        \
-  "ld1 {v1.16b}, [x1], #16\n"                                         \
+  "ld1 {v1.16b}, [" PTR(1) "], #16\n"                                 \
   "and v10.16b, v6.16b, v3.16b\n"                                     \
   "and v11.16b, v7.16b, v3.16b\n"                                     \
   "ushr v14.16b, v6.16b, #4\n"                                        \
@@ -287,27 +295,27 @@ namespace optimized_4bit {
                                                                       \
       SDOT_16_12_0 SDOT_17_13_0 SDOT_18_14_0 SDOT_19_15_0             \
                                                                       \
-  "ld1 {v2.16b}, [x1], #16\n"                                         \
+  "ld1 {v2.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_16_8_1 SDOT_17_9_1 SDOT_18_10_1 SDOT_19_11_1               \
                                                                       \
-  "ld1 {v0.16b}, [x1], #16\n"                                         \
+  "ld1 {v0.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_20_12_2 SDOT_21_13_2 SDOT_22_14_2 SDOT_23_15_2             \
                                                                       \
-  "ld1 {v1.16b}, [x1], #16\n"                                         \
+  "ld1 {v1.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_20_8_0 SDOT_21_9_0 SDOT_22_10_0 SDOT_23_11_0               \
                                                                       \
-  "ld1 {v2.16b}, [x1], #16\n"                                         \
+  "ld1 {v2.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_24_12_1 SDOT_25_13_1 SDOT_26_14_1 SDOT_27_15_1             \
                                                                       \
-  "ld1 {v0.16b}, [x1], #16\n"                                         \
+  "ld1 {v0.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_24_8_2 SDOT_25_9_2 SDOT_26_10_2 SDOT_27_11_2               \
                                                                       \
-  "ld1 {v1.16b}, [x1], #16\n"                                         \
+  "ld1 {v1.16b}, [" PTR(1) "], #16\n"                                 \
                                                                       \
       SDOT_28_12_0 SDOT_29_13_0 SDOT_30_14_0 SDOT_31_15_0 SDOT_28_8_1 \
           SDOT_29_9_1 SDOT_30_10_1 SDOT_31_11_1                       \
@@ -324,7 +332,7 @@ namespace optimized_4bit {
   "addp v5.4s, v12.4s, v13.4s\n"                                      \
   "addp v6.4s, v10.4s, v11.4s\n"                                      \
   "addp v7.4s, v8.4s, v9.4s\n"                                        \
-  "st1 {v4.4s, v5.4s, v6.4s, v7.4s}, [x0], #64\n"
+  "st1 {v4.4s, v5.4s, v6.4s, v7.4s}, [" PTR(0) "], #64\n"
 
 template <int RowsLeft, int RowsRight, int Cols>
 void NeonRunKernelSDot(const uint8_t* lhs, const int8_t* rhs, int32_t* dst,
