@@ -297,6 +297,9 @@ TEST_F(GpuExecutableTest, ComputeComputationLayout) {
   *params.program_shape.mutable_result() = ShapeUtil::MakeShape(F64, {2});
   params.executable = std::make_unique<ThunkExecutor>(ThunkSequence{});
   SetDummyBufferAssignment(params);
+  params.mlir_allocations =
+      std::vector<BufferAllocation>{BufferAllocation(0, 8, 0)};
+  params.output_info[{}] = GpuExecutable::OutputInfo{/*allocation_index=*/0};
 
   TF_ASSERT_OK_AND_ASSIGN(std::unique_ptr<GpuExecutable> executable,
                           GpuExecutable::Create(std::move(params)));
